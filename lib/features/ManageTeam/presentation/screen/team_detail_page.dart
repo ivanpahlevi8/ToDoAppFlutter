@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:to_do_app_flutter/core/theme/app_custom_color.dart';
+import 'package:to_do_app_flutter/core/widget/avatar_color.dart';
+import 'package:to_do_app_flutter/core/widget/confirm_dialog.dart';
+import 'package:to_do_app_flutter/core/widget/dashed_border_container.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/domain/entities/role_team_input_entity.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/domain/entities/team_list_view_entity.dart';
-import 'package:to_do_app_flutter/features/ManageTeam/domain/entities/user_team_member_entity.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/presentation/widget/add_team_member_dialog.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/presentation/widget/add_teamrole_dialog.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/presentation/widget/team_role_item.dart';
@@ -12,19 +16,19 @@ class TeamDetailPage extends StatefulWidget {
   final TeamListViewEntity teamDetail;
   final Function(String) onUserDetail;
   final Function(String) onRemoveUser;
+  final Function(int) onDeleteTeam;
   final Function(int) onLeaveGroup;
   final Function(RoleTeamInputEntity) onCreateRoleTeam;
   final Function(int) onRemoveTeamRole;
-  final Function(String) onSelectUser;
   const TeamDetailPage({
     super.key,
     required this.teamDetail,
     required this.onUserDetail,
     required this.onRemoveUser,
+    required this.onDeleteTeam,
     required this.onLeaveGroup,
     required this.onCreateRoleTeam,
     required this.onRemoveTeamRole,
-    required this.onSelectUser,
   });
 
   @override
@@ -38,642 +42,795 @@ class _TeamDetailPageState extends State<TeamDetailPage> {
   Widget build(BuildContext context) {
     final customColor = Theme.of(context).extension<AppCustomColors>()!;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+    return Column(
+      children: [
+        // everything that scrolls
+        Expanded(
+          child: _buildScrollContent(customColor),
+        ),
+
+        // fixed at the bottom, doesn't scroll with the content
+        _buildBottomAction(customColor),
+      ],
+    );
+  }
+
+  Widget _buildBottomAction(AppCustomColors customColor) {
+    final bool isLead = widget.teamDetail.isTeamLead;
+    final int teamId = widget.teamDetail.teamEntity.teamId;
+    final String teamName = widget.teamDetail.teamEntity.teamName;
+    final Color danger = customColor.errorColor!;
+
+    return Container(
+      decoration: BoxDecoration(
+        // thin line so the button reads as separate from the content
+        border: Border(
+          top: BorderSide(color: customColor.dashboardDividerColor!),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: OutlinedButton.icon(
+            onPressed: () async {
+              final bool ok = await showConfirmDialog(
+                context,
+                title: isLead ? "Delete team?" : "Leave team?",
+                message: isLead
+                    ? "\"$teamName\" and its data will be removed for every member. This can't be undone."
+                    : "You'll lose access to \"$teamName\" until the leader adds you again.",
+                confirmLabel: isLead ? "Delete" : "Leave",
+              );
+              if (!ok) return;
+
+              if (isLead) {
+                widget.onDeleteTeam(teamId);
+              } else {
+                widget.onLeaveGroup(teamId);
+              }
+            },
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              foregroundColor: danger,
+              backgroundColor: danger.withValues(alpha: 0.08),
+              side:
+                  BorderSide(color: danger.withValues(alpha: 0.6), width: 1.2),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              textStyle: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            icon: Icon(
+              isLead ? LucideIcons.trash : LucideIcons.squareArrowRightExit,
+              size: 18,
+            ),
+            label: Text(isLead ? "Delete team" : "Leave team"),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildScrollContent(AppCustomColors customColor) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // container for team
-          Container(
-            padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.all(Radius.circular(10)),
-              gradient: LinearGradient(
-                colors: [
-                  customColor.averageStart!.withOpacity(0.8),
-                  customColor.averageEnd!.withOpacity(0.8),
-                ],
-                begin: AlignmentGeometry.topLeft,
-                end: AlignmentGeometry.bottomRight,
+          // team header
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              TeamAvatar(
+                id: widget.teamDetail.teamEntity.teamId.toString(),
+                name: widget.teamDetail.teamEntity.teamName,
+                size: 70,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.grey.withOpacity(0.4),
-                  offset: Offset(1, 2),
-                  blurRadius: 10,
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Icon(Icons.people_alt, size: 75, color: customColor.textTitle!),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.teamDetail.teamEntity.teamName,
-                        style: TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w900,
-                          color: customColor.textTitle,
+              SizedBox(
+                width: 18,
+              ),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.teamDetail.teamEntity.teamName,
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                        color: customColor.dashboardTextPrimary!,
+                      ),
+                    ),
+                    SizedBox(
+                      height: 3,
+                    ),
+                    if (widget.teamDetail.isTeamLead)
+                      Container(
+                        padding:
+                            EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                          color: customColor.dashboardCardColor!,
                         ),
-                      ),
-                      SizedBox(height: 1),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.calendar_month,
-                            size: 18,
-                            color: customColor.textTitle!,
-                          ),
-                          SizedBox(width: 2),
-                          Text(
-                            widget.teamDetail.teamEntity.createdAt.split(
-                              "T",
-                            )[0],
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: customColor.textTitle,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Text(
-                            "Description",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: customColor.textTitle!,
-                            ),
-                          ),
-                          TextButton(
-                            style: TextButton.styleFrom(
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(8),
-                                ),
-                              ),
-                              padding: EdgeInsets.all(6),
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                showTeamDescription = !showTeamDescription;
-                              });
-                            },
-                            child: Icon(
-                              !showTeamDescription
-                                  ? Icons.keyboard_arrow_down
-                                  : Icons.keyboard_arrow_up,
-                              size: 20,
-                              fontWeight: FontWeight.w900,
-                              color: customColor.textTitle,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (showTeamDescription)
-                        Row(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Expanded(
-                              child: Container(
-                                margin: EdgeInsets.only(left: 6, top: 2),
-                                padding: EdgeInsets.symmetric(
-                                  vertical: 8,
-                                  horizontal: 12,
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(10),
-                                  ),
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      customColor.timeLineCardColor1!,
-                                      customColor.timeLineCardColor2!,
-                                    ],
-                                  ),
-                                ),
-                                child: Text(
-                                  widget.teamDetail.teamEntity.teamDescription,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w900,
-                                    color: customColor.textTitle!,
-                                  ),
-                                  textAlign: TextAlign.justify,
-                                  maxLines: 5,
-                                ),
+                            Icon(
+                              LucideIcons.crown,
+                              color: customColor.dashboardAccentText!,
+                              fontWeight: FontWeight.w900,
+                              size: 14,
+                            ),
+                            SizedBox(
+                              width: 3,
+                            ),
+                            Text(
+                              "You lead this team",
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w900,
+                                color: customColor.dashboardAccentText!,
                               ),
                             ),
                           ],
                         ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: 20),
-          // container for team leader
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                    gradient: LinearGradient(
-                      colors: [
-                        customColor.timeLineCardColor3!,
-                        customColor.timeLineCardColor4!,
-                      ],
-                      begin: AlignmentGeometry.topLeft,
-                      end: AlignmentGeometry.bottomRight,
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // team leader lable
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          vertical: 6,
-                          horizontal: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.all(Radius.circular(8)),
-                          gradient: LinearGradient(
-                            colors: [
-                              customColor.timeLineCardColor1!,
-                              customColor.timeLineCardColor2!,
-                            ],
-                            begin: AlignmentGeometry.topLeft,
-                            end: AlignmentGeometry.bottomRight,
-                          ),
-                        ),
-                        child: Text(
-                          "Team Leader",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: customColor.textTitle!,
-                          ),
-                        ),
                       ),
-                      SizedBox(height: 12),
-                      // team leader data
+                    if (!widget.teamDetail.isTeamLead)
                       Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Image.asset(
-                            "assets/images/person_icon.png",
-                            width: 90,
-                            height: 90,
-                          ),
-                          SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "${widget.teamDetail.teamLeader.firstName} ${widget.teamDetail.teamLeader.lastName}",
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w900,
-                                    color: customColor.textTitle!,
-                                  ),
-                                ),
-                                SizedBox(height: 2),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.person,
-                                      size: 20,
-                                      fontWeight: FontWeight.w900,
-                                      color: customColor.textTitle!,
-                                    ),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      widget.teamDetail.teamLeader.userName,
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w900,
-                                        color: customColor.textTitle!,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 2),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.email,
-                                      size: 20,
-                                      fontWeight: FontWeight.w900,
-                                      color: customColor.textTitle!,
-                                    ),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      widget.teamDetail.teamLeader.email,
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w900,
-                                        color: customColor.textTitle!,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 2),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.phone,
-                                      size: 20,
-                                      fontWeight: FontWeight.w900,
-                                      color: customColor.textTitle!,
-                                    ),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      widget.teamDetail.teamLeader.phoneNumber,
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w900,
-                                        color: customColor.textTitle!,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(width: 12),
-                          TextButton(
-                            style: TextButton.styleFrom(
-                              backgroundColor: customColor.averageEnd,
-                              minimumSize: Size.zero,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(10),
-                                ),
-                              ),
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
-                              ),
-                            ),
-                            onPressed: () {},
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.info,
-                                  size: 22,
-                                  color: customColor.textTitle,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                                SizedBox(height: 2),
-                                Text(
-                                  "info",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
-                                    color: customColor.textTitle!,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 20),
-          // container for team role
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(10)),
-                    gradient: LinearGradient(
-                      colors: [
-                        customColor.timeLineCardColor4!,
-                        customColor.timeLineCardColor5!,
-                      ],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.5),
-                        offset: Offset(1, 2),
-                        blurRadius: 10,
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // title lable
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          // team role lable
                           Container(
                             padding: EdgeInsets.symmetric(
-                              vertical: 8,
-                              horizontal: 12,
-                            ),
+                                vertical: 8, horizontal: 12),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(12),
-                              ),
-                              gradient: LinearGradient(
-                                colors: [
-                                  customColor.timeLineCardColor1!,
-                                  customColor.timeLineCardColor2!,
-                                ],
-                                begin: AlignmentGeometry.topLeft,
-                                end: AlignmentGeometry.bottomRight,
-                              ),
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(12)),
+                              color: customColor.dashboardChipNeutralBg!,
                             ),
                             child: Text(
-                              "Roles On Team",
+                              "Member",
                               style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                                color: customColor.textTitle!,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w900,
+                                color: customColor.dashboardChipNeutralText!,
                               ),
                             ),
                           ),
-
-                          // button to create new role
-                          if (widget.teamDetail.isTeamLead)
-                            TextButton(
-                              style: TextButton.styleFrom(
-                                backgroundColor:
-                                    customColor.successDialogBackground!,
-                                minimumSize: Size.zero,
-                                padding: EdgeInsets.symmetric(
-                                  vertical: 4,
-                                  horizontal: 8,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(8),
-                                  ),
-                                ),
-                              ),
-                              onPressed: () {
-                                // open add role dialog
-                                showDialog(
-                                  context: context,
-                                  builder: (context) {
-                                    return AddTeamroleDialog(
-                                      onCreateRole: (roleName) {
-                                        // craete role team input
-                                        final roleTeamInput =
-                                            RoleTeamInputEntity(
-                                              teamId: widget
-                                                  .teamDetail
-                                                  .teamEntity
-                                                  .teamId,
-                                              roleName: roleName,
-                                            );
-
-                                        // create new role team
-                                        widget.onCreateRoleTeam(roleTeamInput);
-                                      },
-                                    );
-                                  },
-                                );
-                              },
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.add,
-                                    size: 22,
-                                    fontWeight: FontWeight.w900,
-                                    color: customColor.textTitle!,
-                                  ),
-                                  SizedBox(height: 1),
-                                  Text(
-                                    "create",
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w900,
-                                      color: customColor.textTitle,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                      SizedBox(height: 10),
-                      // list of role on team
-                      Row(
-                        children: [
-                          Expanded(
-                            child: SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: Row(
-                                // Map your team roles list directly into widgets
-                                children: widget
-                                    .teamDetail
-                                    .teamEntity
-                                    .teamRoles!
-                                    .map((getItem) {
-                                      return TeamRoleItem(
-                                        roleTeam: getItem,
-                                        isTeamLeader:
-                                            widget.teamDetail.isTeamLead,
-                                        onRemoveTeamRole: (teamRoleId) {
-                                          widget.onRemoveTeamRole(teamRoleId);
-                                        },
-                                      );
-                                    })
-                                    .toList(),
-                              ),
-                            ),
+                          SizedBox(
+                            width: 18,
                           ),
+                          Text(
+                            "Created ${_formatDate(widget.teamDetail.teamEntity.createdAt)}",
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w900,
+                              color: customColor.dashboardTextSecondary!,
+                            ),
+                          )
                         ],
                       ),
-                    ],
-                  ),
+                    if (widget.teamDetail.isTeamLead)
+                      SizedBox(
+                        height: 4,
+                      ),
+                    if (widget.teamDetail.isTeamLead)
+                      Text(
+                        "Created ${_formatDate(widget.teamDetail.teamEntity.createdAt)}",
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                          color: customColor.dashboardTextSecondary!,
+                        ),
+                      )
+                  ],
                 ),
-              ),
+              )
             ],
           ),
-          SizedBox(height: 20),
-          // container for team member
-          Expanded(
-            child: Container(
-              padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+          SizedBox(
+            height: 16,
+          ),
+          Text(
+            widget.teamDetail.teamEntity.teamDescription,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+              color: customColor.dashboardTextPrimary!,
+            ),
+          ),
+          SizedBox(
+            height: 28,
+          ),
+
+          // team leader information section
+          Text(
+            "Team leader",
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: customColor.dashboardTextPrimary!,
+            ),
+          ),
+          SizedBox(
+            height: 8,
+          ),
+          if (widget.teamDetail.isTeamLead)
+            Container(
+              padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    customColor.timeLineCardColor5!,
-                    customColor.timeLineCardColor6!,
-                  ],
-                  begin: AlignmentGeometry.topLeft,
-                  end: AlignmentGeometry.bottomRight,
-                ),
-                borderRadius: BorderRadius.all(Radius.circular(10)),
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+                color: customColor.dashboardCardColor!,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  TeamAvatar(
+                    id: widget.teamDetail.teamLeader.userId,
+                    name:
+                        "${widget.teamDetail.teamLeader.firstName} ${widget.teamDetail.teamLeader.firstName}",
+                    circle: true,
+                  ),
+                  SizedBox(
+                    width: 12,
+                  ),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              "${widget.teamDetail.teamLeader.firstName} ${widget.teamDetail.teamLeader.firstName}",
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                                color: customColor.dashboardTextPrimary!,
+                              ),
+                            ),
+                            SizedBox(
+                              width: 6,
+                            ),
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                  vertical: 3, horizontal: 12),
+                              decoration: BoxDecoration(
+                                color: customColor.dashboardChipNeutralBg,
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(12)),
+                              ),
+                              child: Text(
+                                "You",
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: customColor.dashboardChipNeutralText!,
+                                ),
+                              ),
+                            )
+                          ],
+                        ),
+                        SizedBox(
+                          height: 2,
+                        ),
+                        Text(
+                          "@${widget.teamDetail.teamLeader.userName}",
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            color: customColor.dashboardTextSecondary!,
+                          ),
+                        )
+                      ],
+                    ),
+                  )
+                ],
+              ),
+            ),
+          if (!widget.teamDetail.isTeamLead)
+            Container(
+              padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+                color: customColor.dashboardCardColor!,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          vertical: 8,
-                          horizontal: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                          gradient: LinearGradient(
-                            colors: [
-                              customColor.timeLineCardColor1!,
-                              customColor.timeLineCardColor2!,
-                            ],
-                            begin: AlignmentGeometry.topLeft,
-                            end: AlignmentGeometry.bottomRight,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          TeamAvatar(
+                            id: widget.teamDetail.teamLeader.userId,
+                            name:
+                                "${widget.teamDetail.teamLeader.firstName} ${widget.teamDetail.teamLeader.firstName}",
+                            circle: true,
                           ),
-                        ),
-                        child: Text(
-                          "Team Members",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: customColor.textTitle!,
+                          SizedBox(
+                            width: 12,
                           ),
-                        ),
-                      ),
-
-                      if (widget.teamDetail.isTeamLead)
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            backgroundColor:
-                                customColor.successDialogBackground!,
-                            minimumSize: Size.zero,
-                            padding: EdgeInsets.symmetric(
-                              vertical: 4,
-                              horizontal: 8,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(8),
-                              ),
-                            ),
-                          ),
-                          onPressed: () {
-                            // open add role dialog
-                            showDialog(
-                              context: context,
-                              builder: (context) {
-                                return AddTeamMemberDialog(
-                                  onSelectUser: widget.onSelectUser,
-                                );
-                              },
-                            );
-                          },
-                          child: Column(
+                          Column(
                             mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(
-                                Icons.add,
-                                size: 22,
-                                fontWeight: FontWeight.w900,
-                                color: customColor.textTitle!,
-                              ),
-                              SizedBox(height: 1),
                               Text(
-                                "create",
+                                "${widget.teamDetail.teamLeader.firstName} ${widget.teamDetail.teamLeader.firstName}",
                                 style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w900,
-                                  color: customColor.textTitle,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  color: customColor.dashboardTextPrimary!,
                                 ),
                               ),
+                              SizedBox(
+                                height: 2,
+                              ),
+                              Text(
+                                "@${widget.teamDetail.teamLeader.userName}",
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                  color: customColor.dashboardTextSecondary!,
+                                ),
+                              )
                             ],
-                          ),
+                          )
+                        ],
+                      ),
+                      IconButton(
+                        onPressed: () {},
+                        icon: Icon(
+                          Icons.arrow_forward_ios,
+                          color: customColor.dashboardTextPrimary!,
+                          size: 18,
                         ),
+                      ),
                     ],
                   ),
-                  SizedBox(height: 8),
-                  Expanded(
-                    child: ListView.builder(
-                      itemCount:
-                          widget.teamDetail.teamEntity.userMembers!.length,
-                      itemBuilder: (context, index) {
-                        UserTeamMemberEntity getUserTeam =
-                            widget.teamDetail.teamEntity.userMembers![index];
+                  SizedBox(
+                    height: 4,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                    child: Divider(
+                      height: 12,
+                      thickness: 1.5,
+                      color: customColor.dashboardDividerColor!,
+                    ),
+                  ),
+                  SizedBox(
+                    height: 4,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // icon and email
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.mail_outline,
+                              size: 22,
+                              color: customColor.dashboardTextSecondary!,
+                            ),
+                            Text(
+                              widget.teamDetail.teamLeader.email,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w400,
+                                color: customColor.dashboardTextPrimary!,
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                                onPressed: () {},
+                                child: Text(
+                                  "Email",
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w400,
+                                    color: customColor.dashboardAccentText!,
+                                  ),
+                                ))
+                          ],
+                        ),
+                      )
+                    ],
+                  ),
+                  SizedBox(
+                    height: 4,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                    child: Divider(
+                      height: 12,
+                      thickness: 1.5,
+                      color: customColor.dashboardDividerColor!,
+                    ),
+                  ),
+                  SizedBox(
+                    height: 4,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // icon and email
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.phone,
+                              size: 22,
+                              color: customColor.dashboardTextSecondary!,
+                            ),
+                            Text(
+                              widget.teamDetail.teamLeader.phoneNumber,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w400,
+                                color: customColor.dashboardTextPrimary!,
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                                onPressed: () {},
+                                child: Text(
+                                  "Call",
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w400,
+                                    color: customColor.dashboardAccentText!,
+                                  ),
+                                ))
+                          ],
+                        ),
+                      )
+                    ],
+                  ),
+                ],
+              ),
+            ),
 
-                        return UserMemberTeamWidget(
-                          userMember: getUserTeam,
-                          isTeamLead: widget.teamDetail.isTeamLead,
-                          loginUserId: widget.teamDetail.loginUserId,
-                          onUserDetail: (userId) {
-                            // user detail
-                            widget.onUserDetail(userId);
-                          },
-                          onRemoveUser: (userId) {
-                            // remove user from group
-                            widget.onRemoveUser(userId);
-                          },
-                          onLeaveUser: () {
-                            // leae from group
-                            widget.onLeaveGroup(
-                              widget.teamDetail.teamEntity.teamId,
-                            );
-                          },
-                        );
-                      },
+          SizedBox(
+            height: 24,
+          ),
+
+          // roles section
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    "Roles",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: customColor.dashboardTextPrimary!,
+                    ),
+                  ),
+                  SizedBox(
+                    width: 6,
+                  ),
+                  Container(
+                    padding: EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: customColor.dashboardCardColor!,
+                    ),
+                    child: Text(
+                      widget.teamDetail.teamEntity.teamRoles!.length.toString(),
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: customColor.dashboardTextSecondary!),
+                    ),
+                  )
+                ],
+              ),
+              if (widget.teamDetail.isTeamLead)
+                TextButton(
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        useSafeArea: true,
+                        showDragHandle: true,
+                        backgroundColor: customColor.dashboardCardColor!,
+                        shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(28))),
+                        builder: (context) => Padding(
+                          padding: EdgeInsets.only(
+                              bottom: MediaQuery.viewInsetsOf(context)
+                                  .bottom), // stays above keyboard
+                          child: AddTeamroleDialog(
+                            onCreateRole: (teamRole) {
+                              // create role object
+                              RoleTeamInputEntity roleTeam =
+                                  RoleTeamInputEntity(
+                                      teamId:
+                                          widget.teamDetail.teamEntity.teamId,
+                                      roleName: teamRole);
+
+                              // insert role
+                              widget.onCreateRoleTeam(roleTeam);
+                            },
+                            teamName: widget.teamDetail.teamEntity.teamName,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.add,
+                          size: 16,
+                          color: customColor.dashboardAccentText!,
+                        ),
+                        SizedBox(
+                          width: 4,
+                        ),
+                        Text(
+                          "Add role",
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w400,
+                            color: customColor.dashboardAccentText!,
+                          ),
+                        )
+                      ],
+                    ))
+            ],
+          ),
+          if (widget.teamDetail.teamEntity.teamRoles!.isNotEmpty)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ...widget.teamDetail.teamEntity.teamRoles!.map((element) {
+                  return TeamRoleItem(
+                      roleTeam: element,
+                      isTeamLeader: widget.teamDetail.isTeamLead,
+                      onRemoveTeamRole: (roleId) {
+                        widget.onRemoveTeamRole(roleId);
+                      });
+                })
+              ],
+            ),
+          if (!widget.teamDetail.teamEntity.teamRoles!.isNotEmpty)
+            DashedBorderContainer(
+              width: double.infinity,
+              color: customColor.dashboardTextSecondary!,
+              strokeWidth: 1.2,
+              dashLength: 6,
+              gapLength: 4,
+              radius: 14,
+              padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+              child: Column(
+                children: [
+                  Text(
+                    "No roles yet",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: customColor.dashboardTextPrimary!,
+                    ),
+                  ),
+                  SizedBox(
+                    height: 3,
+                  ),
+                  Text(
+                    "${widget.teamDetail.teamLeader.userName} can add roles to this team",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                      color: customColor.dashboardTextSecondary!,
                     ),
                   ),
                 ],
               ),
             ),
+          SizedBox(
+            height: 24,
           ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    "Members",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: customColor.dashboardTextPrimary!,
+                    ),
+                  ),
+                  SizedBox(
+                    width: 6,
+                  ),
+                  Container(
+                    padding: EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: customColor.dashboardCardColor!,
+                    ),
+                    child: Text(
+                      widget.teamDetail.teamEntity.teamRoles!.length.toString(),
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: customColor.dashboardTextSecondary!),
+                    ),
+                  )
+                ],
+              ),
+              if (widget.teamDetail.isTeamLead)
+                TextButton(
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        useSafeArea: true,
+                        showDragHandle: true,
+                        backgroundColor: customColor.dashboardCardColor!,
+                        shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(28))),
+                        builder: (context) => Padding(
+                          padding: EdgeInsets.only(
+                              bottom: MediaQuery.viewInsetsOf(context)
+                                  .bottom), // stays above keyboard
+                          child: AddTeamMemberDialog(
+                            teamEntity: widget.teamDetail.teamEntity,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.add,
+                          size: 16,
+                          color: customColor.dashboardAccentText!,
+                        ),
+                        SizedBox(
+                          width: 4,
+                        ),
+                        Text(
+                          "Add Member",
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w400,
+                            color: customColor.dashboardAccentText!,
+                          ),
+                        )
+                      ],
+                    ))
+            ],
+          ),
+          SizedBox(
+            height: 8,
+          ),
+          if (widget.teamDetail.teamEntity.userMembers!.isNotEmpty)
+            Container(
+                padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(20)),
+                  color: customColor.dashboardCardColor!,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    ...widget.teamDetail.teamEntity.userMembers!.map((e) {
+                      return UserMemberTeamWidget(
+                          userMember: e,
+                          isTeamLead: widget.teamDetail.isTeamLead,
+                          loginUserId: widget.teamDetail.loginUserId,
+                          onRemoveUser: (userId) {},
+                          onLeaveUser: (userId) {},
+                          onUserDetail: (userId) {});
+                    })
+                  ],
+                )),
+          if (widget.teamDetail.teamEntity.userMembers!.isEmpty)
+            DashedBorderContainer(
+              width: double.infinity,
+              color: customColor.dashboardTextSecondary!,
+              strokeWidth: 1.2,
+              dashLength: 6,
+              gapLength: 4,
+              radius: 14,
+              padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+              child: Column(
+                children: [
+                  Text(
+                    "No members yet",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: customColor.dashboardTextPrimary!,
+                    ),
+                  ),
+                  SizedBox(
+                    height: 3,
+                  ),
+                  Text(
+                    "${widget.teamDetail.teamLeader.userName} can add member to this team",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                      color: customColor.dashboardTextSecondary!,
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
   }
+}
+
+/// "2026-07-17T10:20:00" -> "17 Jul 2026".
+/// Falls back to the raw text if the string isn't a valid date.
+String _formatDate(String isoDate) {
+  final DateTime? date = DateTime.tryParse(isoDate);
+  if (date == null) return isoDate;
+  return DateFormat('d MMM yyyy').format(date.toLocal());
 }

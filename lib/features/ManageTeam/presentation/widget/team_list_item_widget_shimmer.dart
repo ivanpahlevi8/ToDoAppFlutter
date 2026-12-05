@@ -1,102 +1,115 @@
 import 'package:flutter/material.dart';
 import 'package:to_do_app_flutter/core/theme/app_custom_color.dart';
-import 'package:to_do_app_flutter/core/widget/shimmer_box_widget.dart';
+import 'package:to_do_app_flutter/core/widget/app_shimmer.dart';
+
+class TeamListShimmer extends StatelessWidget {
+  const TeamListShimmer({super.key, this.itemsPerSection = 3});
+
+  final int itemsPerSection;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _TeamSectionShimmer(items: itemsPerSection),
+          const SizedBox(height: 24),
+          _TeamSectionShimmer(items: itemsPerSection),
+        ],
+      ),
+    );
+  }
+}
 
 class TeamListItemWidgetShimmer extends StatelessWidget {
   const TeamListItemWidgetShimmer({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final customColor = Theme.of(context).extension<AppCustomColors>()!;
-
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-      margin: EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.5),
-            offset: Offset(2, 4),
-            blurRadius: 12,
-          ),
-        ],
-        gradient: LinearGradient(
-          colors: [
-            customColor.timeLineCardColor1!,
-            customColor.timeLineCardColor2!,
-          ],
-        ),
-      ),
+    return const AppShimmer(
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(Icons.people_alt, color: customColor.textTitle, size: 75),
+          // TeamAvatar(size: 50): rounded square, radius = size * 0.3
+          ShimmerBone(width: 50, height: 50, radius: 15),
           SizedBox(width: 12),
           Expanded(
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ShimmerBoxWidget(height: 45, width: 180, padValue: 4),
-                SizedBox(height: 4),
-                ShimmerBoxWidget(height: 30, width: 120, padValue: 4),
+                // team name
+                ShimmerBone(width: 140, height: 16),
+                SizedBox(height: 8),
+                // description (up to 2 lines)
+                ShimmerBone(height: 12),
                 SizedBox(height: 6),
-                ShimmerBoxWidget(height: 30, width: 120, padValue: 4),
-                SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.calendar_month,
-                      size: 20,
-                      fontWeight: FontWeight.w900,
-                      color: customColor.textTitle!,
-                    ),
-                    SizedBox(width: 6),
-                    ShimmerBoxWidget(height: 30, width: 100, padValue: 4),
-                  ],
-                ),
+                ShimmerBone(width: 160, height: 12),
+                SizedBox(height: 8),
+                // "Created yyyy-mm-dd" / "Led by ..."
+                ShimmerBone(width: 110, height: 10),
               ],
             ),
           ),
-          SizedBox(width: 6),
-          TextButton(
-            style: TextButton.styleFrom(
-              backgroundColor: customColor.averageEnd,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(10)),
-              ),
-              minimumSize: Size.zero,
-              padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            onPressed: () {},
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.details,
-                  size: 14,
-                  fontWeight: FontWeight.w800,
-                  color: customColor.textTitle,
-                ),
-                SizedBox(height: 1),
-                Text(
-                  "detail",
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: customColor.textTitle,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          SizedBox(width: 12),
+          // menu button (⋮)
+          ShimmerBone(width: 6, height: 20, radius: 3),
+          SizedBox(width: 19),
         ],
       ),
+    );
+  }
+}
+
+/// Section header ("Teams you lead" + count bubble) and the card of rows.
+class _TeamSectionShimmer extends StatelessWidget {
+  const _TeamSectionShimmer({required this.items});
+
+  final int items;
+
+  @override
+  Widget build(BuildContext context) {
+    final customColor = Theme.of(context).extension<AppCustomColors>()!;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const AppShimmer(
+          child: Row(
+            children: [
+              ShimmerBone(width: 170, height: 22),
+              SizedBox(width: 8),
+              ShimmerBone(width: 32, height: 32, circle: true),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.all(Radius.circular(18)),
+            color: customColor.dashboardCardColor!,
+          ),
+          child: Column(
+            children: [
+              for (int i = 0; i < items; i++) ...[
+                const TeamListItemWidgetShimmer(),
+                if (i < items - 1)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Divider(
+                      height: 24,
+                      thickness: 1.5,
+                      color: customColor.dashboardDividerColor!,
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

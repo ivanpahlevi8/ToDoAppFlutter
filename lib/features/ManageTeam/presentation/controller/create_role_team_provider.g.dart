@@ -7,7 +7,7 @@ part of 'create_role_team_provider.dart';
 // **************************************************************************
 
 String _$createRoleTeamProviderHash() =>
-    r'ba47a4157d17882c8ee9bb61ea0d3f949b351528';
+    r'5c98d74e05f54b51b168c68d8f4812b04947d35a';
 
 /// See also [CreateRoleTeamProvider].
 @ProviderFor(CreateRoleTeamProvider)

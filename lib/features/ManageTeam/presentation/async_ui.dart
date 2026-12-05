@@ -141,6 +141,54 @@ extension ActionTeamExtension on AsyncValue<String?> {
     );
   }
 
+  /// Delete started on the team detail page: close the loading dialog, go
+  /// back to the list, refresh it and show the result.
+  Future<void> onDeleteTeamDetail(BuildContext context, WidgetRef ref) async {
+    when(
+      data: (data) {
+        if (data != null) {
+          // pop loading dialog
+          if (context.canPop()) {
+            context.pop();
+          }
+
+          // the team no longer exists: leave its detail page
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go("/get-all-teams");
+          }
+
+          // refresh the team list
+          ref
+              .read(getTeamsByuseridProviderProvider.notifier)
+              .getTeamsByUserId();
+
+          context.showSuccessSnackBar(message: data);
+        }
+      },
+      error: (error, stackTrace) {
+        // pop loading dialog
+        if (context.canPop()) {
+          context.pop();
+        }
+
+        context.showErrorSnackBar(
+          message: "Error happen : ${error.toString()}",
+        );
+      },
+      loading: () {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) {
+            return const CustomLoadingDialog();
+          },
+        );
+      },
+    );
+  }
+
   Future<void> onLeaveTeamDetail(BuildContext context, WidgetRef ref) async {
     when(
       data: (data) {
@@ -256,85 +304,6 @@ extension RemoveTeamExtension on AsyncValue<String?> {
 
           // show success dialog
           context.showSuccessSnackBar(message: data);
-        }
-      },
-      error: (error, stackTrace) {
-        // pop loading dialog
-        if (context.canPop()) {
-          context.pop();
-        }
-
-        // show error dialog
-        context.showErrorSnackBar(
-          message: "Error happen : ${error.toString()}",
-        );
-      },
-      loading: () {
-        // show loading
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (context) {
-            return const CustomLoadingDialog();
-          },
-        );
-      },
-    );
-  }
-}
-
-extension SearchConnectionConnection on AsyncValue<List<UserModel>?> {
-  Future<void> onSearchConnection(BuildContext context, WidgetRef ref) async {
-    when(
-      data: (data) {
-        if (data != null) {
-          // pop the loading dialog
-          if (context.canPop()) {
-            context.pop();
-          }
-        }
-      },
-      error: (error, stackTrace) {
-        // pop loading dialog
-        if (context.canPop()) {
-          context.pop();
-        }
-
-        // show error dialog
-        context.showErrorSnackBar(
-          message: "Error happen : ${error.toString()}",
-        );
-      },
-      loading: () {
-        // show loading
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (context) {
-            return const CustomLoadingDialog();
-          },
-        );
-      },
-    );
-  }
-}
-
-extension GetTeamRolesExtension on AsyncValue<List<RoleTeamEntity>?> {
-  Future<void> onGetTeamRoles(
-    BuildContext context,
-    WidgetRef ref,
-    Function(List<RoleTeamEntity>) showSelectTeamRoleDialog,
-  ) async {
-    when(
-      data: (data) {
-        if (data != null) {
-          // pop the loading dialog
-          if (context.canPop()) {
-            context.pop();
-          }
-
-          // show dialog
-          showSelectTeamRoleDialog(data);
         }
       },
       error: (error, stackTrace) {

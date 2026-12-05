@@ -3,9 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:to_do_app_flutter/core/theme/app_custom_color.dart';
 import 'package:to_do_app_flutter/core/widget/app_drawer.dart';
 
-/// Scaffold for the main pages reached from the drawer (Home, Performance,
-/// Search people, Connections): same app bar style, the menu button and the
-/// [AppDrawer].
+/// Scaffold for the main pages reached from the drawer (Home, Your teams,
+/// Performance, Search people, Connections): same app bar style, the menu
+/// button and the [AppDrawer].
 ///
 /// The drawer opens these pages with `go`, which replaces the page instead of
 /// stacking it, so there's nothing to go back to. On pages other than Home
@@ -18,6 +18,7 @@ class AppShellScaffold extends StatefulWidget {
     required this.destination,
     required this.body,
     this.actions,
+    this.floatingActionButton,
   });
 
   final String title;
@@ -27,6 +28,7 @@ class AppShellScaffold extends StatefulWidget {
 
   final Widget body;
   final List<Widget>? actions;
+  final Widget? floatingActionButton;
 
   @override
   State<AppShellScaffold> createState() => _AppShellScaffoldState();
@@ -66,6 +68,7 @@ class _AppShellScaffoldState extends State<AppShellScaffold> {
         actions: widget.actions,
       ),
       drawer: AppDrawer(selected: widget.destination),
+      floatingActionButton: widget.floatingActionButton,
       body: widget.body,
     );
 

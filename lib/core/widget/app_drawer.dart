@@ -48,19 +48,14 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 
   /// Closes the drawer, then opens [route] unless it's the current page.
   ///
-  /// Main pages (Home, Performance, Search people, Connections) use `go`,
-  /// which replaces the current page, so switching between them doesn't pile
-  /// up a back stack. Pages with their own back button (Teams) use `push`.
-  void _open(
-    AppDrawerDestination destination,
-    String route, {
-    bool push = false,
-  }) {
+  /// Uses `go`, which replaces the current page, so switching between drawer
+  /// pages doesn't pile up a back stack.
+  void _open(AppDrawerDestination destination, String route) {
     Scaffold.of(context).closeDrawer();
 
     if (destination == widget.selected) return;
 
-    push ? context.push(route) : context.go(route);
+    context.go(route);
   }
 
   @override
@@ -127,7 +122,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       onTap: () => _open(
                         AppDrawerDestination.teams,
                         "/get-all-teams",
-                        push: true,
                       ),
                     ),
                     _DrawerItem(

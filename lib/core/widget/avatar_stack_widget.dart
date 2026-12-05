@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:to_do_app_flutter/core/theme/app_custom_color.dart';
-import 'package:to_do_app_flutter/features/Dashboard/presentation/widget/avatar_color.dart';
+import 'package:to_do_app_flutter/core/widget/avatar_color.dart';
 
 class AvatarPerson {
   const AvatarPerson(this.id, this.name);

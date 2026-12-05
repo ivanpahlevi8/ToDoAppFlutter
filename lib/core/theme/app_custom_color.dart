@@ -199,6 +199,9 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
   final Color? dashboardBannerTextSecondary;
   final Color? dashboardAmber; // banner button, drawer badge
   final Color? dashboardOnAmber;
+  // neutral chip (tags / badges with no status meaning)
+  final Color? dashboardChipNeutralBg;
+  final Color? dashboardChipNeutralText;
 
   // tabs and timeline cards (same values in light and dark)
   final Color? cardInformationBackground1;
@@ -375,6 +378,8 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     this.dashboardBannerTextSecondary,
     this.dashboardAmber,
     this.dashboardOnAmber,
+    this.dashboardChipNeutralBg,
+    this.dashboardChipNeutralText,
     this.cardInformationBackground1,
     this.tabContainerBg,
     this.tabActiveBg,
@@ -551,6 +556,8 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     Color? dashboardBannerTextSecondary,
     Color? dashboardAmber,
     Color? dashboardOnAmber,
+    Color? dashboardChipNeutralBg,
+    Color? dashboardChipNeutralText,
     Color? cardInformationBackground1,
     Color? tabContainerBg,
     Color? tabActiveBg,
@@ -806,6 +813,10 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
           dashboardBannerTextSecondary ?? this.dashboardBannerTextSecondary,
       dashboardAmber: dashboardAmber ?? this.dashboardAmber,
       dashboardOnAmber: dashboardOnAmber ?? this.dashboardOnAmber,
+      dashboardChipNeutralBg:
+          dashboardChipNeutralBg ?? this.dashboardChipNeutralBg,
+      dashboardChipNeutralText:
+          dashboardChipNeutralText ?? this.dashboardChipNeutralText,
       cardInformationBackground1:
           cardInformationBackground1 ?? this.cardInformationBackground1,
       tabContainerBg: tabContainerBg ?? this.tabContainerBg,
@@ -1128,6 +1139,10 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
           dashboardBannerTextSecondary, other.dashboardBannerTextSecondary, t),
       dashboardAmber: Color.lerp(dashboardAmber, other.dashboardAmber, t),
       dashboardOnAmber: Color.lerp(dashboardOnAmber, other.dashboardOnAmber, t),
+      dashboardChipNeutralBg:
+          Color.lerp(dashboardChipNeutralBg, other.dashboardChipNeutralBg, t),
+      dashboardChipNeutralText: Color.lerp(
+          dashboardChipNeutralText, other.dashboardChipNeutralText, t),
       cardInformationBackground1: Color.lerp(
           cardInformationBackground1, other.cardInformationBackground1, t),
       tabContainerBg: Color.lerp(tabContainerBg, other.tabContainerBg, t),
@@ -1348,6 +1363,8 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     dashboardBannerTextSecondary: Color(0xFF7A5A1E),
     dashboardAmber: Color(0xFFFFB547),
     dashboardOnAmber: Color(0xFF1A1407),
+    dashboardChipNeutralBg: Color(0xFFECEDF7),
+    dashboardChipNeutralText: Color(0xFF3A3F66),
 
     // tabs and timeline cards (same values in light and dark)
     cardInformationBackground1: Color(0xFF1B3C53),
@@ -1560,6 +1577,8 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     dashboardBannerTextSecondary: Color(0xFFD6C7AE),
     dashboardAmber: Color(0xFFFFB547),
     dashboardOnAmber: Color(0xFF1A1407),
+    dashboardChipNeutralBg: Color(0x14FFFFFF), // white at 8%
+    dashboardChipNeutralText: Color(0xFFD5D8F5),
 
     // tabs and timeline cards (same values in light and dark)
     cardInformationBackground1: Color(0xFF1B3C53),

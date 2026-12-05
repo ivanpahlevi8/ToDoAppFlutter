@@ -8,8 +8,12 @@ part 'create_role_team_provider.g.dart';
 
 @riverpod
 class CreateRoleTeamProvider extends _$CreateRoleTeamProvider {
+  bool _disposed = false;
+
   @override
   FutureOr<RoleTeamEntity?> build() {
+    _disposed = false;
+    ref.onDispose(() => _disposed = true);
     return null;
   }
 
@@ -23,6 +27,8 @@ class CreateRoleTeamProvider extends _$CreateRoleTeamProvider {
     final getResponseData = await sl<TeamUsecase>()
         .createRoleTeam(roleTeamInput: roleTeamInput)
         .run();
+
+    if (_disposed) return;
 
     getResponseData.fold(
       (exception) {

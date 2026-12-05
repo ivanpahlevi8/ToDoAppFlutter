@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:to_do_app_flutter/core/theme/app_custom_color.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/domain/entities/role_team_entity.dart';
 
@@ -17,67 +18,38 @@ class TeamRoleItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final customColor = Theme.of(context).extension<AppCustomColors>()!;
     return Container(
-      width: 220,
-      margin: EdgeInsets.symmetric(horizontal: 8),
-      padding: EdgeInsets.symmetric(vertical: 6, horizontal: 16),
+      padding: EdgeInsets.symmetric(
+          vertical: isTeamLeader ? 2 : 8, horizontal: isTeamLeader ? 16 : 22),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.all(Radius.circular(10)),
-        gradient: LinearGradient(
-          colors: [
-            customColor.timeLineCardColor2!,
-            customColor.timeLineCardColor3!,
-          ],
-          begin: AlignmentGeometry.topLeft,
-          end: AlignmentGeometry.bottomRight,
-        ),
+        borderRadius: BorderRadius.all(Radius.circular(22)),
+        color: customColor.dashboardCardColor!,
       ),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Expanded(
-            child: Text(
-              roleTeam.teamRoleName,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w900,
-                color: customColor.textTitle!,
-              ),
+          Text(
+            roleTeam.teamRoleName,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w900,
+              color: customColor.textTitle!,
             ),
           ),
           if (isTeamLeader)
-            TextButton(
+            SizedBox(
+              width: 8,
+            ),
+          if (isTeamLeader)
+            IconButton(
               onPressed: () {
                 onRemoveTeamRole(roleTeam.teamRoleId);
               },
-              style: TextButton.styleFrom(
-                backgroundColor: customColor.errorColor!,
-                minimumSize: Size.zero,
-                padding: EdgeInsets.symmetric(vertical: 3, horizontal: 6),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadiusGeometry.all(Radius.circular(10)),
-                ),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.delete,
-                    fontWeight: FontWeight.w900,
-                    color: customColor.textTitle!,
-                    size: 18,
-                  ),
-                  SizedBox(height: 2),
-                  Text(
-                    "delete",
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: customColor.textTitle!,
-                    ),
-                  ),
-                ],
+              icon: Icon(
+                LucideIcons.x,
+                color: customColor.dashboardTextSecondary!,
+                size: 18,
               ),
             ),
         ],

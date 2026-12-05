@@ -2,21 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:to_do_app_flutter/core/theme/app_custom_color.dart';
 import 'package:to_do_app_flutter/features/search_friends/domain/entities/search_user_entity.dart';
 
-/// One search result: avatar, username, a status line, and an action on the
-/// right that depends on the relationship:
-///
-/// | State         | Status line         | Right side                 |
-/// |---------------|---------------------|----------------------------|
-/// | not connected | Not connected       | "Connect" filled button    |
-/// | request sent  | Request sent        | "Requested" outlined badge |
-/// | connected     | You are connected   | "Connected" soft chip      |
-/// | yourself      | This is you         | "You" soft chip            |
 class SearchUserItemWidget extends StatelessWidget {
   final SearchUserEntity searchUserEntity;
   final Function(String) sendUserFriendRequest;
-
-  /// True once a connection request was sent to this user. The search API
-  /// doesn't return this, so the screen keeps track of it.
   final bool isRequested;
 
   const SearchUserItemWidget({
@@ -115,7 +103,6 @@ class SearchUserItemWidget extends StatelessWidget {
     }
 
     if (isRequested) {
-      // outlined, not tappable: the request is already on its way
       return Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
         decoration: BoxDecoration(
@@ -165,7 +152,6 @@ class SearchUserItemWidget extends StatelessWidget {
   }
 }
 
-/// Soft rounded chip used for "Connected" and "You".
 class _StatusChip extends StatelessWidget {
   const _StatusChip({
     required this.icon,

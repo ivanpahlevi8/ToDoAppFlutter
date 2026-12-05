@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:to_do_app_flutter/core/theme/app_custom_color.dart';
+import 'package:to_do_app_flutter/core/widget/app_drawer.dart';
+import 'package:to_do_app_flutter/core/widget/app_shell_scaffold.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/presentation/screen/team_detail_screen.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/presentation/screen/team_list_screen.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/presentation/widget/create_team_dialog.dart';
@@ -9,97 +11,86 @@ final RouteBase teamsRoute = ShellRoute(
   builder: (context, state, child) {
     final customColor = Theme.of(context).extension<AppCustomColors>()!;
 
-    String currentRoute = state.uri.path;
+    final Widget body = SafeArea(
+      child: Column(children: [Expanded(child: child)]),
+    );
 
-    int currentRoutePosition = 0;
-
-    switch (currentRoute) {
-      case '/get-all-teams':
-        currentRoutePosition = 0;
-        break;
-      default:
-        currentRoutePosition = 1;
-        break;
-    }
-
-    return Scaffold(
-      extendBody: true,
-      extendBodyBehindAppBar: false,
-      appBar: AppBar(
-        title: Text(
-          "Manage Teams",
-          style: TextStyle(
-            fontSize: 22,
+    // Team list: a main page, so it gets the menu button and the drawer.
+    if (state.uri.path == '/get-all-teams') {
+      return AppShellScaffold(
+        title: "Your Teams",
+        destination: AppDrawerDestination.teams,
+        // .extended = pill-shaped FAB that grows to fit an icon + label
+        // (the normal FAB is a fixed 56x56 square, so a Row overflows it)
+        floatingActionButton: FloatingActionButton.extended(
+          elevation: 8,
+          onPressed: () {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled:
+                  true, // lets the sheet grow when the keyboard opens
+              useSafeArea: true,
+              showDragHandle: true,
+              backgroundColor: customColor.dashboardCardColor!,
+              shape: const RoundedRectangleBorder(
+                  borderRadius:
+                      BorderRadius.vertical(top: Radius.circular(28))),
+              builder: (context) => Padding(
+                padding: EdgeInsets.only(
+                    bottom: MediaQuery.viewInsetsOf(context)
+                        .bottom), // stays above keyboard
+                child: CreateTeamDialog(),
+              ),
+            );
+          },
+          icon: Icon(
+            Icons.add,
+            size: 24,
             fontWeight: FontWeight.w900,
             color: customColor.textTitle!,
           ),
+          label: Text(
+            "add team",
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w900,
+              color: customColor.textTitle!,
+            ),
+          ),
         ),
+        body: body,
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(
         leading: IconButton(
           onPressed: () {
-            switch (currentRoutePosition) {
-              case 0:
-                context.go("/home");
-                break;
-              case 1:
-                context.pop();
+            // fall back to the list if there's nothing to pop
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go("/get-all-teams");
             }
           },
           icon: Icon(Icons.arrow_back),
         ),
         actions: [
-          if (currentRoutePosition == 1)
-            IconButton(
-                onPressed: () {
-                  // get team id from current route
-                  final Map<String, String> getCurrentParam =
-                      GoRouterState.of(context).pathParameters;
+          IconButton(
+              onPressed: () {
+                // get team id from current route
+                final Map<String, String> getCurrentParam =
+                    GoRouterState.of(context).pathParameters;
 
-                  String teamId = getCurrentParam["teamId"] ?? "";
+                String teamId = getCurrentParam["teamId"] ?? "";
 
-                  // navigate to team projects
-                  context.push("/team-project/$teamId");
-                },
-                icon: Icon(Icons.check))
+                // navigate to team projects
+                context.push("/team-project/$teamId");
+              },
+              icon: Icon(Icons.check))
         ],
       ),
-      floatingActionButton: currentRoutePosition == 0
-          ? FloatingActionButton(
-              elevation: 8,
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    return CreateTeamDialog();
-                  },
-                );
-              },
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.add,
-                    size: 24,
-                    fontWeight: FontWeight.w900,
-                    color: customColor.textTitle!,
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    "add team",
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w900,
-                      color: customColor.textTitle!,
-                    ),
-                  ),
-                ],
-              ),
-            )
-          : null,
-      body: SafeArea(
-        child: Column(children: [Expanded(child: child)]),
-      ),
+      body: body,
     );
   },
   routes: [

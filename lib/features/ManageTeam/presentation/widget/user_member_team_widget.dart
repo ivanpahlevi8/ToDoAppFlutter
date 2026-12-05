@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:to_do_app_flutter/core/theme/app_custom_color.dart';
+import 'package:to_do_app_flutter/core/widget/avatar_color.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/domain/entities/user_team_member_entity.dart';
 
 class UserMemberTeamWidget extends StatelessWidget {
@@ -23,207 +25,218 @@ class UserMemberTeamWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final customColor = Theme.of(context).extension<AppCustomColors>()!;
 
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            margin: EdgeInsets.symmetric(vertical: 8),
-            padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  customColor.averageStart!.withOpacity(0.5),
-                  customColor.averageEnd!.withOpacity(0.5),
-                ],
-                begin: AlignmentGeometry.topLeft,
-                end: AlignmentGeometry.bottomRight,
-              ),
-              borderRadius: BorderRadius.all(Radius.circular(10)),
+    const _menuBg = Color(0xFF272B4D);
+    const _menuBorder = Color(0xFF3B4070);
+    const _accent = Color(0xFFF5A524); // orange outline while open
+    const _danger = Color(0xFFFF6B6B);
+
+    Future<bool> _confirm({
+      required String title,
+      required String message,
+      required String confirmLabel,
+    }) async {
+      final customColor = Theme.of(context).extension<AppCustomColors>()!;
+
+      final bool? result = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          backgroundColor: customColor.dashboardCardColor!,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(color: customColor.dashboardStrongBorderColor!),
+          ),
+          title: Text(
+            title,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: customColor.dashboardTextPrimary!,
             ),
-            child: Row(
+          ),
+          content: Text(
+            message,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: customColor.dashboardTextSecondary!,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              style: TextButton.styleFrom(
+                foregroundColor: customColor.dashboardTextPrimary,
+                textStyle:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              ),
+              child: const Text("Cancel"),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              style: FilledButton.styleFrom(
+                backgroundColor: _danger,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                textStyle:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              ),
+              child: Text(confirmLabel),
+            ),
+          ],
+        ),
+      );
+
+      return result ?? false;
+    }
+
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Image.asset(
-                  "assets/images/person_icon.png",
-                  width: 50,
-                  height: 50,
+                TeamAvatar(
+                  id: userMember.userId,
+                  name: "${userMember.firstName} ${userMember.lastName}",
+                  circle: true,
+                  size: 50,
                 ),
-                SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "${userMember.firstName} ${userMember.lastName}",
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: customColor.textTitle!,
-                        ),
-                      ),
-                      SizedBox(height: 4),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.email,
-                            size: 18,
-                            color: customColor.textTitle!,
-                          ),
-                          SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              userMember.email,
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                                color: customColor.textTitle!,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                SizedBox(
+                  width: 12,
                 ),
-                SizedBox(width: 4),
-                Row(
+                Column(
                   mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (!(loginUserId == userMember.userId))
-                      // showb info button
-                      TextButton(
-                        onPressed: () {
-                          onUserDetail(userMember.userId);
-                        },
-                        style: TextButton.styleFrom(
-                          minimumSize: Size.zero,
-                          padding: EdgeInsets.symmetric(
-                            vertical: 4,
-                            horizontal: 12,
-                          ),
-                          backgroundColor:
-                              customColor.averageStart!.withOpacity(0.6),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.info,
-                              size: 18,
-                              color: customColor.textTitle!,
-                            ),
-                            SizedBox(height: 1),
-                            Text(
-                              "info",
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w900,
-                                color: customColor.textTitle,
-                              ),
-                            ),
-                          ],
-                        ),
+                    Text(
+                      "${userMember.firstName} ${userMember.lastName}",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: customColor.dashboardTextPrimary!,
                       ),
-                    // check condition if its team leader or not
-                    if (isTeamLead) SizedBox(width: 4),
-                    if (isTeamLead)
-                      // show remove button
-                      TextButton(
-                        onPressed: () {
-                          onRemoveUser(userMember.userId);
-                        },
-                        style: TextButton.styleFrom(
-                          minimumSize: Size.zero,
-                          padding: EdgeInsets.symmetric(
-                            vertical: 4,
-                            horizontal: 8,
-                          ),
-                          backgroundColor: customColor.errorColor!.withOpacity(
-                            0.6,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.person_remove,
-                              size: 18,
-                              fontWeight: FontWeight.w900,
-                            ),
-                            SizedBox(height: 1),
-                            Text(
-                              "remove",
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w900,
-                                color: customColor.textTitle,
-                              ),
-                            ),
-                          ],
-                        ),
+                    ),
+                    SizedBox(
+                      height: 4,
+                    ),
+                    Text(
+                      userMember.email,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                        color: customColor.dashboardTextSecondary!,
                       ),
-
-                    // check if user is login user
-                    if (loginUserId == userMember.userId)
-                      // show leave groupd button
-                      TextButton(
-                        onPressed: () {
-                          onLeaveUser();
-                        },
-                        style: TextButton.styleFrom(
-                          minimumSize: Size.zero,
-                          padding: EdgeInsets.symmetric(
-                            vertical: 6,
-                            horizontal: 12,
-                          ),
-                          backgroundColor: customColor.errorColor!.withOpacity(
-                            0.6,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.exit_to_app_sharp,
-                              size: 18,
-                              fontWeight: FontWeight.w900,
-                            ),
-                            SizedBox(height: 3),
-                            Text(
-                              "leave",
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w900,
-                                color: customColor.textTitle,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                    ),
                   ],
                 ),
               ],
             ),
+            MenuAnchor(
+              alignmentOffset: const Offset(0, 8),
+              style: MenuStyle(
+                backgroundColor: const WidgetStatePropertyAll(_menuBg),
+                elevation: const WidgetStatePropertyAll(12),
+                shadowColor:
+                    WidgetStatePropertyAll(Colors.black.withValues(alpha: 0.5)),
+                padding: const WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(vertical: 8)),
+                shape: WidgetStatePropertyAll(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: _menuBorder),
+                  ),
+                ),
+              ),
+              menuChildren: [
+                MenuItemButton(
+                  onPressed: () {},
+                  style: _itemStyle(Colors.white),
+                  leadingIcon: const Icon(Icons.person, size: 18),
+                  child: const Text('View profile'),
+                ),
+                MenuItemButton(
+                  onPressed: () async {
+                    final bool ok = await _confirm(
+                      title: "Delete team?",
+                      message:
+                          "\"${userMember.firstName}\" will be removed from team. This can't be undone.",
+                      confirmLabel: "Delete",
+                    );
+
+                    if (ok) {
+                      // remove from team
+                    }
+                  },
+                  style: _itemStyle(_danger),
+                  leadingIcon: const Icon(Icons.person_off_outlined, size: 18),
+                  child: const Text('Remove from team'),
+                ),
+              ],
+              builder: (context, controller, child) {
+                final isOpen = controller.isOpen;
+                return Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () =>
+                        isOpen ? controller.close() : controller.open(),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: isOpen ? _accent : Colors.transparent,
+                          width: 2,
+                        ),
+                      ),
+                      child: const Icon(
+                        LucideIcons.ellipsisVertical,
+                        color: Colors.white70,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            )
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 5.0),
+          child: Divider(
+            height: 12,
+            thickness: 1.5,
+            color: customColor.dashboardDividerColor!,
           ),
         ),
+        SizedBox(
+          height: 6,
+        )
       ],
     );
   }
+}
+
+ButtonStyle _itemStyle(Color color) {
+  return ButtonStyle(
+    foregroundColor: WidgetStatePropertyAll(color),
+    iconColor: WidgetStatePropertyAll(color),
+    overlayColor: WidgetStatePropertyAll(color.withValues(alpha: 0.08)),
+    padding: const WidgetStatePropertyAll(
+      EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+    ),
+    textStyle: const WidgetStatePropertyAll(
+      TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+    ),
+  );
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:to_do_app_flutter/core/theme/app_custom_color.dart';
 import 'package:to_do_app_flutter/features/Dashboard/presentation/controller/team_summary_controller.dart';
-import 'package:to_do_app_flutter/features/Dashboard/presentation/widget/avatar_color.dart';
+import 'package:to_do_app_flutter/core/widget/avatar_color.dart';
 import 'package:to_do_app_flutter/features/Dashboard/presentation/widget/custom_doughnut_chart.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/domain/entities/team_entity.dart';
 import 'package:to_do_app_flutter/features/Dashboard/presentation/widget/dashboard_shimmer_widget.dart';

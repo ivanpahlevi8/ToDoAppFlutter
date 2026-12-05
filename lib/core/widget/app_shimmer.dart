@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:to_do_app_flutter/core/theme/app_custom_color.dart';
 
-/// Paints the loading shimmer over [child]. Colors come from the theme, so the
-/// effect is subtle in both light and dark mode (instead of fixed greys).
-///
-/// Put [ShimmerBone]s inside it to draw the placeholder shapes.
 class AppShimmer extends StatelessWidget {
   const AppShimmer({super.key, required this.child});
 
@@ -28,8 +24,6 @@ class AppShimmer extends StatelessWidget {
   }
 }
 
-/// A placeholder shape for inside [AppShimmer]. Its color is replaced by the
-/// shimmer, so any opaque color works here.
 class ShimmerBone extends StatelessWidget {
   const ShimmerBone({
     super.key,

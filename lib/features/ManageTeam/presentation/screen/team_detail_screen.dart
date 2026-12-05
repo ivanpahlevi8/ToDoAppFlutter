@@ -6,13 +6,13 @@ import 'package:to_do_app_flutter/features/ManageTeam/domain/entities/role_team_
 import 'package:to_do_app_flutter/features/ManageTeam/presentation/async_ui.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/presentation/controller/assign_user_team_provider.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/presentation/controller/create_role_team_provider.dart';
+import 'package:to_do_app_flutter/features/ManageTeam/presentation/controller/delete_team_provider.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/presentation/controller/get_team_detail_provider.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/presentation/controller/get_team_roles_provider.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/presentation/controller/leave_team_provider.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/presentation/controller/remove_role_team_provider.dart';
-import 'package:to_do_app_flutter/features/ManageTeam/presentation/controller/search_connection_user_provider.dart';
 import 'package:to_do_app_flutter/features/ManageTeam/presentation/screen/team_detail_page.dart';
-import 'package:to_do_app_flutter/features/ManageTeam/presentation/widget/select_user_role_dialog.dart';
+import 'package:to_do_app_flutter/features/ManageTeam/presentation/screen/team_detail_page_shimmer.dart';
 
 class TeamDetailScreen extends ConsumerStatefulWidget {
   final int teamId;
@@ -41,6 +41,11 @@ class _TeamDetailScreenState extends ConsumerState<TeamDetailScreen> {
   Widget build(BuildContext context) {
     final teamDetailProvider = ref.watch(getTeamDetailProviderProvider);
 
+    // listen to team delete on detail
+    ref.listen<AsyncValue<String?>>(deleteTeamProviderProvider, (prev, next) {
+      next.onDeleteTeamDetail(context, ref);
+    });
+
     // listen to team leave on detail
     ref.listen<AsyncValue<String?>>(leaveTeamProviderProvider, (prev, next) {
       next.onLeaveTeamDetail(context, ref);
@@ -62,14 +67,6 @@ class _TeamDetailScreenState extends ConsumerState<TeamDetailScreen> {
       next.onRemoveRoleTeam(context, ref, widget.teamId);
     });
 
-    // listne to search connection user
-    ref.listen<AsyncValue<List<UserModel>?>>(
-      searchConnectionUserProviderProvider,
-      (prev, next) {
-        next.onSearchConnection(context, ref);
-      },
-    );
-
     // listen to assign user to team
     ref.listen<AsyncValue<UserModel?>>(assignUserTeamProviderProvider, (
       prev,
@@ -77,41 +74,6 @@ class _TeamDetailScreenState extends ConsumerState<TeamDetailScreen> {
     ) {
       next.onAssignUserTeam(context, ref, widget.teamId);
     });
-
-    // listen to get team roles
-    ref.listen<AsyncValue<List<RoleTeamEntity>?>>(
-      getTeamRolesProviderProvider,
-      (prev, next) {
-        next.onGetTeamRoles(context, ref, (data) {
-          // show dialog to select roles
-          showDialog(
-            context: context,
-            builder: (context) {
-              return SelectUserRoleDialog(
-                teamRolesList: data,
-                onSelectRole: (roleId) {
-                  // pop current select role
-                  print("Pop the selected dialog");
-                  if (context.canPop()) {
-                    context.pop();
-                  }
-
-                  // assign user to team
-                  print("Init search...");
-                  ref
-                      .read(assignUserTeamProviderProvider.notifier)
-                      .assigUserToTeam(
-                        userId: userId,
-                        teamId: widget.teamId,
-                        teamRoleId: roleId,
-                      );
-                },
-              );
-            },
-          );
-        });
-      },
-    );
 
     return Column(
       children: [
@@ -127,6 +89,12 @@ class _TeamDetailScreenState extends ConsumerState<TeamDetailScreen> {
                   onRemoveUser: (userId) {
                     // remove user from group
                   },
+                  onDeleteTeam: (teamId) {
+                    // leader deletes the team
+                    ref
+                        .read(deleteTeamProviderProvider.notifier)
+                        .deleteTeam(teamId: teamId);
+                  },
                   onLeaveGroup: (teamId) {
                     // user leave group
                     ref
@@ -134,9 +102,6 @@ class _TeamDetailScreenState extends ConsumerState<TeamDetailScreen> {
                         .leaveTeam(teamId: teamId);
                   },
                   onCreateRoleTeam: (teamRole) {
-                    // pop dialog
-                    context.pop();
-
                     ref
                         .read(createRoleTeamProviderProvider.notifier)
                         .createRoleTeam(roleTeamInput: teamRole);
@@ -146,23 +111,10 @@ class _TeamDetailScreenState extends ConsumerState<TeamDetailScreen> {
                         .read(removeRoleTeamProviderProvider.notifier)
                         .removeRoleTeam(roleTeamId: teamRoleId);
                   },
-                  onSelectUser: (selectedUserId) {
-                    userId = selectedUserId;
-
-                    // pop the current dialog
-                    if (context.canPop()) {
-                      context.pop();
-                    }
-
-                    // init search of roles
-                    ref
-                        .read(getTeamRolesProviderProvider.notifier)
-                        .getTeamRoles(teamId: widget.teamId);
-                  },
                 );
               }
 
-              return Center(child: CircularProgressIndicator());
+              return const TeamDetailPageShimmer();
             },
             error: (error, stackTrace) {
               return Center(
@@ -170,7 +122,7 @@ class _TeamDetailScreenState extends ConsumerState<TeamDetailScreen> {
               );
             },
             loading: () {
-              return Center(child: CircularProgressIndicator());
+              return const TeamDetailPageShimmer();
             },
           ),
         ),
