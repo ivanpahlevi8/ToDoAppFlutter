@@ -14,7 +14,12 @@ class GetToDoProjectProvider extends _$GetToDoProjectProvider {
     return null;
   }
 
-  Future<void> getToDoProject({required int projectId}) async {
+  // withSocket: only the project detail screen needs the live board,
+  // project list cards just need the to-do numbers
+  Future<void> getToDoProject({
+    required int projectId,
+    bool withSocket = false,
+  }) async {
     state = AsyncValue.loading();
 
     await Future.delayed(Duration(milliseconds: 500));
@@ -27,11 +32,13 @@ class GetToDoProjectProvider extends _$GetToDoProjectProvider {
     dataResponse.fold((exception) {
       state = AsyncValue.error(exception.error!, exception.stackTrace!);
     }, (data) {
-      sl<ManageProjectSocketUsecase>()
-          .connectTOSocketServer(projectId: projectId);
+      if (withSocket) {
+        sl<ManageProjectSocketUsecase>()
+            .connectTOSocketServer(projectId: projectId);
 
-      // if success initialize stream
-      ref.read(toDoNotifier.notifier).initDataStream(data);
+        // if success initialize stream
+        ref.read(toDoNotifier.notifier).initDataStream(data);
+      }
 
       state = AsyncValue.data(data);
     });

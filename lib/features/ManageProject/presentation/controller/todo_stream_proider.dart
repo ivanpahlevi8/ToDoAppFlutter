@@ -5,6 +5,7 @@ import 'package:to_do_app_flutter/core/services/service_locator.dart';
 import 'package:to_do_app_flutter/features/ManageProject/domain/entities/to_do_entity.dart';
 import 'package:to_do_app_flutter/features/ManageProject/domain/entities/to_do_pointer_entity.dart';
 import 'package:to_do_app_flutter/features/ManageProject/domain/usecase/manage_project_socket_usecase.dart';
+import 'package:to_do_app_flutter/features/ManageProject/presentation/controller/get_todo_summary.dart';
 
 // create class for data
 class ToDoPointerData {
@@ -28,17 +29,22 @@ class ToDoState {
 }
 
 class ToDoNotifier extends StateNotifier<ToDoState> {
+  final Ref ref;
   StreamSubscription? streamSubs;
 
-  ToDoNotifier()
+  ToDoNotifier({required this.ref})
       : super(ToDoState(
             status: "connecting",
             data: ToDoPointerData(
                 createdToDo: [], onGoingToDo: [], doneToDO: [], grabbed: [])));
 
   void initDataStream(List<ToDoEntity> initialData) {
-    // get current state
-    ToDoPointerData currState = state.data;
+    // stop the previous listener, otherwise every socket event is handled twice
+    streamSubs?.cancel();
+
+    // start from empty lists, otherwise calling this again appends duplicates
+    ToDoPointerData currState = ToDoPointerData(
+        createdToDo: [], onGoingToDo: [], doneToDO: [], grabbed: []);
 
     // loop through all initial data
     for (var element in initialData) {
@@ -135,6 +141,11 @@ class ToDoNotifier extends StateNotifier<ToDoState> {
                       onGoingToDo: getOnGoing,
                       doneToDO: getOnFinished,
                       grabbed: getCurrentGrabbed));
+
+              ref
+                  .read(getToDoSummaryProvider.notifier)
+                  .getToDoSummary(projectId: toDoPointer.toDoItem.projectId);
+
               break;
             case "RELEASED":
               // released case
@@ -359,12 +370,14 @@ class ToDoNotifier extends StateNotifier<ToDoState> {
         toDoPointerState: toDoPointerEntity.toDoPointerState,
         targetToDoState: toDoPointerEntity.targetToDoState,
         toDoItem: ToDoEntity(
-            toDoId: toDoPointerEntity.toDoItem.toDoId,
-            projectId: toDoPointerEntity.toDoItem.projectId,
-            todoName: toDoPointerEntity.toDoItem.todoName,
-            toDoDescription: toDoPointerEntity.toDoItem.toDoDescription,
-            toDoState: toDoPointerEntity.targetToDoState,
-            toDoCreatedAt: toDoPointerEntity.toDoItem.toDoCreatedAt));
+          toDoId: toDoPointerEntity.toDoItem.toDoId,
+          projectId: toDoPointerEntity.toDoItem.projectId,
+          todoName: toDoPointerEntity.toDoItem.todoName,
+          toDoDescription: toDoPointerEntity.toDoItem.toDoDescription,
+          toDoState: toDoPointerEntity.targetToDoState,
+          toDoCreatedAt: toDoPointerEntity.toDoItem.toDoCreatedAt,
+          toDoCreatedById: toDoPointerEntity.toDoItem.toDoCreatedById,
+        ));
 
     switch (targetToDo) {
       case "CREATED_TO_DO":
@@ -420,6 +433,47 @@ class ToDoNotifier extends StateNotifier<ToDoState> {
         .sendStreamData(toDoEntity: toDoPointerEntity);
   }
 
+  // function to handle create to do
+  void handleCreateToDo(ToDoPointerEntity toDoPointer) {
+    // stream to all data
+    sl<ManageProjectSocketUsecase>().sendStreamData(
+        toDoEntity: ToDoPointerEntity(
+      toDoPointerState: "CREATED",
+      targetToDoState: toDoPointer.targetToDoState,
+      toDoItem: toDoPointer.toDoItem,
+    ));
+
+    // get current state
+    final createdToDo = List<ToDoPointerEntity>.from(state.data.createdToDo);
+    final processedToDo = List<ToDoPointerEntity>.from(state.data.onGoingToDo);
+    final finishedToDo = List<ToDoPointerEntity>.from(state.data.doneToDO);
+
+    // check target
+    switch (toDoPointer.targetToDoState) {
+      case "CREATED_TO_DO":
+        // add on created
+        createdToDo.add(toDoPointer);
+        break;
+      case "PROCESSED_TO_DO":
+        // add on processed
+        processedToDo.add(toDoPointer);
+        break;
+      case "FINISHED_TO_DO":
+        finishedToDo.add(toDoPointer);
+    }
+
+    // update state
+    state = ToDoState(
+      status: "connected",
+      data: ToDoPointerData(
+        createdToDo: createdToDo,
+        onGoingToDo: processedToDo,
+        doneToDO: finishedToDo,
+        grabbed: state.data.grabbed,
+      ),
+    );
+  }
+
   // function to handle
   void handleOnGrabbed(ToDoPointerEntity toDoPointer) {
     // stream to all for grabbed state
@@ -452,4 +506,4 @@ class ToDoNotifier extends StateNotifier<ToDoState> {
 
 final toDoNotifier =
     StateNotifierProvider.autoDispose<ToDoNotifier, ToDoState?>(
-        (ref) => ToDoNotifier());
+        (ref) => ToDoNotifier(ref: ref));

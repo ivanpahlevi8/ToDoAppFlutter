@@ -1,5 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:to_do_app_flutter/core/exception/base_exception.dart';
+import 'package:to_do_app_flutter/core/models/user_model.dart';
+import 'package:to_do_app_flutter/features/ManageProject/data/models/to_do_model.dart';
 import 'package:to_do_app_flutter/features/ManageProject/domain/entities/create_project_entity.dart';
 import 'package:to_do_app_flutter/features/ManageProject/domain/entities/project_entity.dart';
 import 'package:to_do_app_flutter/features/ManageProject/domain/entities/to_do_entity.dart';
@@ -30,4 +32,12 @@ abstract interface class ManageProjectRemoteRepository {
   // function to update todo project
   TaskEither<BaseException, String> updateToDoProject(
       {required ToDoEntity toDoEntity});
+
+  // function to get user detail
+  TaskEither<BaseException, UserModel> getUserLeaderDetail(
+      {required String userId});
+
+  // function to create todo project
+  TaskEither<BaseException, ToDoEntity> createToDoProject(
+      {required ToDoEntity toDo});
 }

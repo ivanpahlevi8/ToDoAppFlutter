@@ -12,6 +12,8 @@ class ToDoEntity with _$ToDoEntity {
     @JsonKey(name: "itemDescription") required String toDoDescription,
     @JsonKey(name: "itemState") required String toDoState,
     @JsonKey(name: "createdAt") required String toDoCreatedAt,
+    @JsonKey(name: "createdById", defaultValue: "")
+    required String toDoCreatedById,
   }) = _ToDoEntity;
 
   factory ToDoEntity.fromJson(Map<String, dynamic> json) =>

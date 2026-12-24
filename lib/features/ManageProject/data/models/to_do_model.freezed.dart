@@ -31,7 +31,10 @@ mixin _$ToDoModel {
   @JsonKey(name: "itemState")
   String get toDoState => throw _privateConstructorUsedError;
   @JsonKey(name: "createdAt")
-  String? get createdAt => throw _privateConstructorUsedError;
+  String? get createdAt =>
+      throw _privateConstructorUsedError; // missing / null in some responses (e.g. dashboard summary, old to-dos)
+  @JsonKey(name: "createdById", defaultValue: "")
+  String get toDoCreatedById => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -50,7 +53,8 @@ abstract class $ToDoModelCopyWith<$Res> {
       @JsonKey(name: "itemName") String toDoName,
       @JsonKey(name: "itemDescription") String toDoDescription,
       @JsonKey(name: "itemState") String toDoState,
-      @JsonKey(name: "createdAt") String? createdAt});
+      @JsonKey(name: "createdAt") String? createdAt,
+      @JsonKey(name: "createdById", defaultValue: "") String toDoCreatedById});
 }
 
 /// @nodoc
@@ -72,6 +76,7 @@ class _$ToDoModelCopyWithImpl<$Res, $Val extends ToDoModel>
     Object? toDoDescription = null,
     Object? toDoState = null,
     Object? createdAt = freezed,
+    Object? toDoCreatedById = null,
   }) {
     return _then(_value.copyWith(
       toDoID: null == toDoID
@@ -98,6 +103,10 @@ class _$ToDoModelCopyWithImpl<$Res, $Val extends ToDoModel>
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
               as String?,
+      toDoCreatedById: null == toDoCreatedById
+          ? _value.toDoCreatedById
+          : toDoCreatedById // ignore: cast_nullable_to_non_nullable
+              as String,
     ) as $Val);
   }
 }
@@ -116,7 +125,8 @@ abstract class _$$ToDoModelImplCopyWith<$Res>
       @JsonKey(name: "itemName") String toDoName,
       @JsonKey(name: "itemDescription") String toDoDescription,
       @JsonKey(name: "itemState") String toDoState,
-      @JsonKey(name: "createdAt") String? createdAt});
+      @JsonKey(name: "createdAt") String? createdAt,
+      @JsonKey(name: "createdById", defaultValue: "") String toDoCreatedById});
 }
 
 /// @nodoc
@@ -136,6 +146,7 @@ class __$$ToDoModelImplCopyWithImpl<$Res>
     Object? toDoDescription = null,
     Object? toDoState = null,
     Object? createdAt = freezed,
+    Object? toDoCreatedById = null,
   }) {
     return _then(_$ToDoModelImpl(
       toDoID: null == toDoID
@@ -162,6 +173,10 @@ class __$$ToDoModelImplCopyWithImpl<$Res>
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
               as String?,
+      toDoCreatedById: null == toDoCreatedById
+          ? _value.toDoCreatedById
+          : toDoCreatedById // ignore: cast_nullable_to_non_nullable
+              as String,
     ));
   }
 }
@@ -175,7 +190,9 @@ class _$ToDoModelImpl implements _ToDoModel {
       @JsonKey(name: "itemName") required this.toDoName,
       @JsonKey(name: "itemDescription") required this.toDoDescription,
       @JsonKey(name: "itemState") required this.toDoState,
-      @JsonKey(name: "createdAt") required this.createdAt});
+      @JsonKey(name: "createdAt") required this.createdAt,
+      @JsonKey(name: "createdById", defaultValue: "")
+      required this.toDoCreatedById});
 
   factory _$ToDoModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$ToDoModelImplFromJson(json);
@@ -198,10 +215,14 @@ class _$ToDoModelImpl implements _ToDoModel {
   @override
   @JsonKey(name: "createdAt")
   final String? createdAt;
+// missing / null in some responses (e.g. dashboard summary, old to-dos)
+  @override
+  @JsonKey(name: "createdById", defaultValue: "")
+  final String toDoCreatedById;
 
   @override
   String toString() {
-    return 'ToDoModel(toDoID: $toDoID, projectId: $projectId, toDoName: $toDoName, toDoDescription: $toDoDescription, toDoState: $toDoState, createdAt: $createdAt)';
+    return 'ToDoModel(toDoID: $toDoID, projectId: $projectId, toDoName: $toDoName, toDoDescription: $toDoDescription, toDoState: $toDoState, createdAt: $createdAt, toDoCreatedById: $toDoCreatedById)';
   }
 
   @override
@@ -219,13 +240,15 @@ class _$ToDoModelImpl implements _ToDoModel {
             (identical(other.toDoState, toDoState) ||
                 other.toDoState == toDoState) &&
             (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt));
+                other.createdAt == createdAt) &&
+            (identical(other.toDoCreatedById, toDoCreatedById) ||
+                other.toDoCreatedById == toDoCreatedById));
   }
 
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, toDoID, projectId, toDoName,
-      toDoDescription, toDoState, createdAt);
+      toDoDescription, toDoState, createdAt, toDoCreatedById);
 
   @JsonKey(ignore: true)
   @override
@@ -248,8 +271,9 @@ abstract class _ToDoModel implements ToDoModel {
       @JsonKey(name: "itemName") required final String toDoName,
       @JsonKey(name: "itemDescription") required final String toDoDescription,
       @JsonKey(name: "itemState") required final String toDoState,
-      @JsonKey(name: "createdAt")
-      required final String? createdAt}) = _$ToDoModelImpl;
+      @JsonKey(name: "createdAt") required final String? createdAt,
+      @JsonKey(name: "createdById", defaultValue: "")
+      required final String toDoCreatedById}) = _$ToDoModelImpl;
 
   factory _ToDoModel.fromJson(Map<String, dynamic> json) =
       _$ToDoModelImpl.fromJson;
@@ -272,6 +296,9 @@ abstract class _ToDoModel implements ToDoModel {
   @override
   @JsonKey(name: "createdAt")
   String? get createdAt;
+  @override // missing / null in some responses (e.g. dashboard summary, old to-dos)
+  @JsonKey(name: "createdById", defaultValue: "")
+  String get toDoCreatedById;
   @override
   @JsonKey(ignore: true)
   _$$ToDoModelImplCopyWith<_$ToDoModelImpl> get copyWith =>

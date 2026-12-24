@@ -187,6 +187,8 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
   final Color? dashboardStatusToDo;
   final Color? dashboardStatusInProgress;
   final Color? dashboardStatusDone;
+  final Color? dashboardDanger; // destructive text, e.g. "Delete"
+  final Color? dashboardDangerBorder; // 1px border of destructive buttons (danger at 40%)
   final Color? dashboardRoleLeading;
   final Color? dashboardRoleMember;
   final Color? dashboardConnected;
@@ -368,6 +370,8 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     this.dashboardStatusToDo,
     this.dashboardStatusInProgress,
     this.dashboardStatusDone,
+    this.dashboardDanger,
+    this.dashboardDangerBorder,
     this.dashboardRoleLeading,
     this.dashboardRoleMember,
     this.dashboardConnected,
@@ -546,6 +550,8 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     Color? dashboardStatusToDo,
     Color? dashboardStatusInProgress,
     Color? dashboardStatusDone,
+    Color? dashboardDanger,
+    Color? dashboardDangerBorder,
     Color? dashboardRoleLeading,
     Color? dashboardRoleMember,
     Color? dashboardConnected,
@@ -800,6 +806,9 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
       dashboardStatusInProgress:
           dashboardStatusInProgress ?? this.dashboardStatusInProgress,
       dashboardStatusDone: dashboardStatusDone ?? this.dashboardStatusDone,
+      dashboardDanger: dashboardDanger ?? this.dashboardDanger,
+      dashboardDangerBorder:
+          dashboardDangerBorder ?? this.dashboardDangerBorder,
       dashboardRoleLeading: dashboardRoleLeading ?? this.dashboardRoleLeading,
       dashboardRoleMember: dashboardRoleMember ?? this.dashboardRoleMember,
       dashboardConnected: dashboardConnected ?? this.dashboardConnected,
@@ -1121,6 +1130,9 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
           dashboardStatusInProgress, other.dashboardStatusInProgress, t),
       dashboardStatusDone:
           Color.lerp(dashboardStatusDone, other.dashboardStatusDone, t),
+      dashboardDanger: Color.lerp(dashboardDanger, other.dashboardDanger, t),
+      dashboardDangerBorder:
+          Color.lerp(dashboardDangerBorder, other.dashboardDangerBorder, t),
       dashboardRoleLeading:
           Color.lerp(dashboardRoleLeading, other.dashboardRoleLeading, t),
       dashboardRoleMember:
@@ -1351,6 +1363,8 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     dashboardStatusToDo: Color(0xFF7A7FA6),
     dashboardStatusInProgress: Color(0xFF4F55D9),
     dashboardStatusDone: Color(0xFF1A9A69),
+    dashboardDanger: Color(0xFFC62828),
+    dashboardDangerBorder: Color(0x66C62828),
     dashboardRoleLeading: Color(0xFF4F55D9),
     dashboardRoleMember: Color(0xFF8186E3),
     dashboardConnected: Color(0xFF4F55D9),
@@ -1565,6 +1579,8 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     dashboardStatusToDo: Color(0xFF6D72A8),
     dashboardStatusInProgress: Color(0xFF8B93FF),
     dashboardStatusDone: Color(0xFF63D6A8),
+    dashboardDanger: Color(0xFFFF8A80),
+    dashboardDangerBorder: Color(0x66FF8A80),
     dashboardRoleLeading: Color(0xFF8B93FF),
     dashboardRoleMember: Color(0xFFDCDFFF),
     dashboardConnected: Color(0xFF8B93FF),

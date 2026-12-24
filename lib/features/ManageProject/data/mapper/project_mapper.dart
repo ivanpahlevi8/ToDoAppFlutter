@@ -59,23 +59,27 @@ extension CreateProjectEntityMapper on CreateProjectEntity {
 extension ToDoModelMapper on ToDoModel {
   ToDoEntity toEntity() {
     return ToDoEntity(
-        toDoId: toDoID,
-        projectId: projectId,
-        todoName: toDoName,
-        toDoDescription: toDoDescription,
-        toDoState: toDoState,
-        toDoCreatedAt: createdAt ?? "");
+      toDoId: toDoID,
+      projectId: projectId,
+      todoName: toDoName,
+      toDoDescription: toDoDescription,
+      toDoState: toDoState,
+      toDoCreatedAt: createdAt ?? "",
+      toDoCreatedById: toDoCreatedById,
+    );
   }
 }
 
 extension ToDoEntityMapper on ToDoEntity {
   ToDoModel toModel() {
     return ToDoModel(
-        toDoID: toDoId,
-        projectId: projectId,
-        toDoName: todoName,
-        toDoDescription: toDoDescription,
-        toDoState: toDoState,
-        createdAt: toDoCreatedAt);
+      toDoID: toDoId,
+      projectId: projectId,
+      toDoName: todoName,
+      toDoDescription: toDoDescription,
+      toDoState: toDoState,
+      createdAt: toDoCreatedAt,
+      toDoCreatedById: toDoCreatedById,
+    );
   }
 }

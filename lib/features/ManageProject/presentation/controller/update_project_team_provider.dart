@@ -20,12 +20,14 @@ class UpdateProjectTeamProvider extends _$UpdateProjectTeamProvider {
 
     // create new to do item
     ToDoEntity toDoEntity = ToDoEntity(
-        toDoId: toDo.toDoItem.toDoId,
-        projectId: toDo.toDoItem.projectId,
-        todoName: toDo.toDoItem.todoName,
-        toDoDescription: toDo.toDoItem.toDoDescription,
-        toDoState: toDo.targetToDoState,
-        toDoCreatedAt: toDo.toDoItem.toDoCreatedAt);
+      toDoId: toDo.toDoItem.toDoId,
+      projectId: toDo.toDoItem.projectId,
+      todoName: toDo.toDoItem.todoName,
+      toDoDescription: toDo.toDoItem.toDoDescription,
+      toDoState: toDo.targetToDoState,
+      toDoCreatedAt: toDo.toDoItem.toDoCreatedAt,
+      toDoCreatedById: toDo.toDoItem.toDoCreatedById,
+    );
 
     // update
     final response = await sl<ManageProjectUsecase>()

@@ -7,7 +7,7 @@ part of 'get_todo_project_provider.dart';
 // **************************************************************************
 
 String _$getToDoProjectProviderHash() =>
-    r'51272f74740e467c5483b34c9d44425dab41ae73';
+    r'7b8b91bace96bf0f909b3deaefde8aaabcbb2685';
 
 /// See also [GetToDoProjectProvider].
 @ProviderFor(GetToDoProjectProvider)

@@ -1,10 +1,12 @@
 import 'package:fpdart/src/task_either.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:to_do_app_flutter/core/exception/base_exception.dart';
+import 'package:to_do_app_flutter/core/models/user_model.dart';
 import 'package:to_do_app_flutter/features/ManageConnections/data/datasource/connection_remote_datasource.dart';
 import 'package:to_do_app_flutter/features/ManageProject/data/datasource/manage_project_remote_datasource.dart';
 import 'package:to_do_app_flutter/features/ManageProject/data/mapper/project_mapper.dart';
 import 'package:to_do_app_flutter/features/ManageProject/data/models/project_model.dart';
+import 'package:to_do_app_flutter/features/ManageProject/data/models/to_do_model.dart';
 import 'package:to_do_app_flutter/features/ManageProject/domain/entities/create_project_entity.dart';
 import 'package:to_do_app_flutter/features/ManageProject/domain/entities/project_entity.dart';
 import 'package:to_do_app_flutter/features/ManageProject/domain/entities/to_do_entity.dart';
@@ -238,6 +240,51 @@ class ManageProjectRemoteRepositoryImpl
       String getData = responseResult.result!;
 
       return TaskEither.right(getData);
+    });
+  }
+
+  @override
+  TaskEither<BaseException, UserModel> getUserLeaderDetail(
+      {required String userId}) {
+    // do request
+    final responseTask = connectionRemoteDatasource.getUserById(userId: userId);
+
+    return responseTask.flatMap((response) {
+      if (response.result == null || !response.isSuccess) {
+        return TaskEither.left(BaseException(
+          error: response.message,
+          message: "Error Happen : ${response.message}",
+          stackTrace: StackTrace.current,
+        ));
+      }
+
+      UserModel getData = response.result!;
+
+      return TaskEither.right(getData);
+    });
+  }
+
+  @override
+  TaskEither<BaseException, ToDoEntity> createToDoProject(
+      {required ToDoEntity toDo}) {
+    // create response task
+    final responseTask =
+        manageProjectRemoteDatasource.createToDo(toDoModel: toDo.toModel());
+
+    return responseTask.flatMap((response) {
+      // check response
+      if (response.result == null || !response.isSuccess) {
+        return TaskEither.left(BaseException(
+          error: "Error Happen : ${response.message}",
+          message: response.message,
+          stackTrace: StackTrace.current,
+        ));
+      }
+
+      // get result
+      ToDoModel getModelResult = response.result!;
+
+      return TaskEither.right(getModelResult.toEntity());
     });
   }
 }

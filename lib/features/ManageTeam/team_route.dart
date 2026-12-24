@@ -76,7 +76,17 @@ final RouteBase teamsRoute = ShellRoute(
           icon: Icon(Icons.arrow_back),
         ),
         actions: [
-          IconButton(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: TextButton(
+              style: TextButton.styleFrom(
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  minimumSize: Size.zero,
+                  backgroundColor: customColor.dashboardCardColor!,
+                  padding: EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadiusGeometry.all(Radius.circular(12)),
+                  )),
               onPressed: () {
                 // get team id from current route
                 final Map<String, String> getCurrentParam =
@@ -87,7 +97,30 @@ final RouteBase teamsRoute = ShellRoute(
                 // navigate to team projects
                 context.push("/team-project/$teamId");
               },
-              icon: Icon(Icons.check))
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.folder_outlined,
+                    size: 18,
+                    color: customColor.dashboardAccent!,
+                  ),
+                  SizedBox(
+                    width: 3,
+                  ),
+                  Text(
+                    "Projects",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: customColor.dashboardAccent!,
+                    ),
+                  )
+                ],
+              ),
+            ),
+          )
         ],
       ),
       body: body,

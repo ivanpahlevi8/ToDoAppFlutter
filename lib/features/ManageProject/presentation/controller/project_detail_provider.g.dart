@@ -7,7 +7,7 @@ part of 'project_detail_provider.dart';
 // **************************************************************************
 
 String _$projectDetailProviderHash() =>
-    r'4af085baa94832d5e5363f0efb51e29e3dae01d1';
+    r'5800b41abba39cef27d9836993f76a92146fdc20';
 
 /// See also [ProjectDetailProvider].
 @ProviderFor(ProjectDetailProvider)

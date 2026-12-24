@@ -253,6 +253,11 @@ class Apis {
     return _buildUri(ApiUrl.updateToDoProject);
   }
 
+  // uri to create to do
+  Uri createToDoProject() {
+    return _buildUri(ApiUrl.createToDoProject);
+  }
+
   // uri to get project summary dashboard data
   Uri getProjectSummaryDashboard({required String userId}) {
     return _buildUri(ApiUrl.getProjectSummaryDashboard,

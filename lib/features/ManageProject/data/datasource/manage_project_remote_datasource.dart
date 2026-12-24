@@ -35,6 +35,10 @@ abstract interface class ManageProjectRemoteDatasource {
   // function to update todo
   TaskEither<BaseException, ResponseModel<String>> updateToDo(
       {required ToDoModel toDoModel});
+
+  // function to create todo
+  TaskEither<BaseException, ResponseModel<ToDoModel>> createToDo(
+      {required ToDoModel toDoModel});
 }
 
 class ManageProjectRemoteDatasourceImpl
@@ -195,6 +199,29 @@ class ManageProjectRemoteDatasourceImpl
         .map((data) {
       return ResponseModel.fromJson(data, (json) => json as String);
     });
+
+    return response;
+  }
+
+  @override
+  TaskEither<BaseException, ResponseModel<ToDoModel>> createToDo(
+      {required ToDoModel toDoModel}) {
+    // create url
+    final apiUrl = apis.createToDoProject();
+
+    // do request
+    final response = service
+        .post(apiUrl, null,
+            body: toDoModel.toJson(),
+            headers: {"Content-Type": "application/json"})
+        .flatMap((r) => TaskEither.fromEither(validator.validateBody(r)))
+        .flatMap((r) => TaskEither.fromEither(validator.validateJson(r)))
+        .flatMap((r) => TaskEither.fromEither(validator.validateMap(r)))
+        .map((r) {
+          return ResponseModel.fromJson(r, (json) {
+            return ToDoModel.fromJson(json as Map<String, dynamic>);
+          });
+        });
 
     return response;
   }

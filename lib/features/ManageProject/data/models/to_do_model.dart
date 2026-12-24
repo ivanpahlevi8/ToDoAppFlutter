@@ -12,6 +12,9 @@ class ToDoModel with _$ToDoModel {
     @JsonKey(name: "itemDescription") required String toDoDescription,
     @JsonKey(name: "itemState") required String toDoState,
     @JsonKey(name: "createdAt") required String? createdAt,
+    // missing / null in some responses (e.g. dashboard summary, old to-dos)
+    @JsonKey(name: "createdById", defaultValue: "")
+    required String toDoCreatedById,
   }) = _ToDoModel;
 
   factory ToDoModel.fromJson(Map<String, dynamic> json) =>

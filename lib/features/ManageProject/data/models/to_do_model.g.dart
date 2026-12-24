@@ -14,6 +14,7 @@ _$ToDoModelImpl _$$ToDoModelImplFromJson(Map<String, dynamic> json) =>
       toDoDescription: json['itemDescription'] as String,
       toDoState: json['itemState'] as String,
       createdAt: json['createdAt'] as String?,
+      toDoCreatedById: json['createdById'] as String? ?? '',
     );
 
 Map<String, dynamic> _$$ToDoModelImplToJson(_$ToDoModelImpl instance) =>
@@ -24,4 +25,5 @@ Map<String, dynamic> _$$ToDoModelImplToJson(_$ToDoModelImpl instance) =>
       'itemDescription': instance.toDoDescription,
       'itemState': instance.toDoState,
       'createdAt': instance.createdAt,
+      'createdById': instance.toDoCreatedById,
     };

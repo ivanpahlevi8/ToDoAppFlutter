@@ -26,6 +26,7 @@ final routerProvider = Provider.autoDispose<GoRouter>((ref) {
       connectionsRoute,
       teamsRoute,
       manageProjectRoute,
+      projectToDoDetailRoute,
       dashboardRoute,
       performanceRoute
     ],

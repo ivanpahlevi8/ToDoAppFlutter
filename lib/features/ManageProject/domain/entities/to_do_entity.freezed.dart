@@ -32,6 +32,8 @@ mixin _$ToDoEntity {
   String get toDoState => throw _privateConstructorUsedError;
   @JsonKey(name: "createdAt")
   String get toDoCreatedAt => throw _privateConstructorUsedError;
+  @JsonKey(name: "createdById", defaultValue: "")
+  String get toDoCreatedById => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -51,7 +53,8 @@ abstract class $ToDoEntityCopyWith<$Res> {
       @JsonKey(name: "itemName") String todoName,
       @JsonKey(name: "itemDescription") String toDoDescription,
       @JsonKey(name: "itemState") String toDoState,
-      @JsonKey(name: "createdAt") String toDoCreatedAt});
+      @JsonKey(name: "createdAt") String toDoCreatedAt,
+      @JsonKey(name: "createdById", defaultValue: "") String toDoCreatedById});
 }
 
 /// @nodoc
@@ -73,6 +76,7 @@ class _$ToDoEntityCopyWithImpl<$Res, $Val extends ToDoEntity>
     Object? toDoDescription = null,
     Object? toDoState = null,
     Object? toDoCreatedAt = null,
+    Object? toDoCreatedById = null,
   }) {
     return _then(_value.copyWith(
       toDoId: null == toDoId
@@ -99,6 +103,10 @@ class _$ToDoEntityCopyWithImpl<$Res, $Val extends ToDoEntity>
           ? _value.toDoCreatedAt
           : toDoCreatedAt // ignore: cast_nullable_to_non_nullable
               as String,
+      toDoCreatedById: null == toDoCreatedById
+          ? _value.toDoCreatedById
+          : toDoCreatedById // ignore: cast_nullable_to_non_nullable
+              as String,
     ) as $Val);
   }
 }
@@ -117,7 +125,8 @@ abstract class _$$ToDoEntityImplCopyWith<$Res>
       @JsonKey(name: "itemName") String todoName,
       @JsonKey(name: "itemDescription") String toDoDescription,
       @JsonKey(name: "itemState") String toDoState,
-      @JsonKey(name: "createdAt") String toDoCreatedAt});
+      @JsonKey(name: "createdAt") String toDoCreatedAt,
+      @JsonKey(name: "createdById", defaultValue: "") String toDoCreatedById});
 }
 
 /// @nodoc
@@ -137,6 +146,7 @@ class __$$ToDoEntityImplCopyWithImpl<$Res>
     Object? toDoDescription = null,
     Object? toDoState = null,
     Object? toDoCreatedAt = null,
+    Object? toDoCreatedById = null,
   }) {
     return _then(_$ToDoEntityImpl(
       toDoId: null == toDoId
@@ -163,6 +173,10 @@ class __$$ToDoEntityImplCopyWithImpl<$Res>
           ? _value.toDoCreatedAt
           : toDoCreatedAt // ignore: cast_nullable_to_non_nullable
               as String,
+      toDoCreatedById: null == toDoCreatedById
+          ? _value.toDoCreatedById
+          : toDoCreatedById // ignore: cast_nullable_to_non_nullable
+              as String,
     ));
   }
 }
@@ -176,7 +190,9 @@ class _$ToDoEntityImpl implements _ToDoEntity {
       @JsonKey(name: "itemName") required this.todoName,
       @JsonKey(name: "itemDescription") required this.toDoDescription,
       @JsonKey(name: "itemState") required this.toDoState,
-      @JsonKey(name: "createdAt") required this.toDoCreatedAt});
+      @JsonKey(name: "createdAt") required this.toDoCreatedAt,
+      @JsonKey(name: "createdById", defaultValue: "")
+      required this.toDoCreatedById});
 
   factory _$ToDoEntityImpl.fromJson(Map<String, dynamic> json) =>
       _$$ToDoEntityImplFromJson(json);
@@ -199,10 +215,13 @@ class _$ToDoEntityImpl implements _ToDoEntity {
   @override
   @JsonKey(name: "createdAt")
   final String toDoCreatedAt;
+  @override
+  @JsonKey(name: "createdById", defaultValue: "")
+  final String toDoCreatedById;
 
   @override
   String toString() {
-    return 'ToDoEntity(toDoId: $toDoId, projectId: $projectId, todoName: $todoName, toDoDescription: $toDoDescription, toDoState: $toDoState, toDoCreatedAt: $toDoCreatedAt)';
+    return 'ToDoEntity(toDoId: $toDoId, projectId: $projectId, todoName: $todoName, toDoDescription: $toDoDescription, toDoState: $toDoState, toDoCreatedAt: $toDoCreatedAt, toDoCreatedById: $toDoCreatedById)';
   }
 
   @override
@@ -220,13 +239,15 @@ class _$ToDoEntityImpl implements _ToDoEntity {
             (identical(other.toDoState, toDoState) ||
                 other.toDoState == toDoState) &&
             (identical(other.toDoCreatedAt, toDoCreatedAt) ||
-                other.toDoCreatedAt == toDoCreatedAt));
+                other.toDoCreatedAt == toDoCreatedAt) &&
+            (identical(other.toDoCreatedById, toDoCreatedById) ||
+                other.toDoCreatedById == toDoCreatedById));
   }
 
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, toDoId, projectId, todoName,
-      toDoDescription, toDoState, toDoCreatedAt);
+      toDoDescription, toDoState, toDoCreatedAt, toDoCreatedById);
 
   @JsonKey(ignore: true)
   @override
@@ -249,8 +270,9 @@ abstract class _ToDoEntity implements ToDoEntity {
       @JsonKey(name: "itemName") required final String todoName,
       @JsonKey(name: "itemDescription") required final String toDoDescription,
       @JsonKey(name: "itemState") required final String toDoState,
-      @JsonKey(name: "createdAt")
-      required final String toDoCreatedAt}) = _$ToDoEntityImpl;
+      @JsonKey(name: "createdAt") required final String toDoCreatedAt,
+      @JsonKey(name: "createdById", defaultValue: "")
+      required final String toDoCreatedById}) = _$ToDoEntityImpl;
 
   factory _ToDoEntity.fromJson(Map<String, dynamic> json) =
       _$ToDoEntityImpl.fromJson;
@@ -273,6 +295,9 @@ abstract class _ToDoEntity implements ToDoEntity {
   @override
   @JsonKey(name: "createdAt")
   String get toDoCreatedAt;
+  @override
+  @JsonKey(name: "createdById", defaultValue: "")
+  String get toDoCreatedById;
   @override
   @JsonKey(ignore: true)
   _$$ToDoEntityImplCopyWith<_$ToDoEntityImpl> get copyWith =>

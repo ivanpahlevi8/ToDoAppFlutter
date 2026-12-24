@@ -7,7 +7,7 @@ part of 'update_project_team_provider.dart';
 // **************************************************************************
 
 String _$updateProjectTeamProviderHash() =>
-    r'd2fc21d9ec6506f00a60cc81b1f220b10629e9fc';
+    r'93dd32ff0bb76c21b56f3a883145ca73d7aba210';
 
 /// See also [UpdateProjectTeamProvider].
 @ProviderFor(UpdateProjectTeamProvider)

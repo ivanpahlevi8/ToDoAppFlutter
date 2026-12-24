@@ -51,6 +51,7 @@ class ApiUrl {
   static const getToDoProject = "todoapp/api/ToDo/get-todo-project";
   static const deleteToDoProject = "todoapp/api/ToDo/delete-todo";
   static const updateToDoProject = "todoapp/api/ToDo/update-todo";
+  static const createToDoProject = "todoapp/api/ToDo/create-todo";
 
   // dashboard urls
   static const getProjectSummaryDashboard =
